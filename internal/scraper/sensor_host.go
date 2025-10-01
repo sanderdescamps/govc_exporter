@@ -181,6 +181,8 @@ func (s *HostSensor) refresh(ctx context.Context, scraper *VCenterScraper) error
 		return err
 	}
 
+	hosts = s.FilterHosts(hosts)
+
 	for _, host := range hosts {
 		err := scraper.DB.SetHost(ctx, host, s.config.MaxAge)
 		if err != nil {
@@ -292,6 +294,27 @@ func (s *HostSensor) GetLatestMetrics() []sensormetrics.SensorMetric {
 	)
 }
 
+func (s *HostSensor) FilterHosts(hosts []objects.Host) []objects.Host {
+	var filtered []objects.Host
+	if len(s.config.Filters) == 0 || (len(s.config.Filters) == 1 && strings.TrimSpace(s.config.Filters[0]) == "") {
+		return hosts
+	} else {
+		for _, host := range hosts {
+			matcher := helper.NewMatcher(s.config.Filters...)
+			match, err := matcher.MatchRegex(host.Name)
+			if err != nil {
+				s.SensorLogger.Error("Error matching host name with regex", "err", err, "host", host.Name, "regex", matcher.Keywords)
+				continue
+			}
+			if match {
+				continue
+			}
+			filtered = append(filtered, host)
+		}
+	}
+	return filtered
+}
+
 func ConvertToHost(ctx context.Context, scraper *VCenterScraper, h mo.HostSystem, t time.Time) objects.Host {
 	self := objects.NewManagedObjectReferenceFromVMwareRef(h.Self)
 
@@ -331,6 +354,7 @@ func ConvertToHost(ctx context.Context, scraper *VCenterScraper, h mo.HostSystem
 		host.CPUCoresTotal = float64(hardware.NumCpuCores)
 		host.CPUThreadsTotal = float64(hardware.NumCpuThreads)
 		host.AvailCPUMhz = float64(int64(hardware.NumCpuCores) * int64(hardware.CpuMhz))
+		host.CPUModel = cleanString(hardware.CpuModel)
 		host.AvailMemBytes = float64(hardware.MemorySize)
 
 		for _, i := range hardware.OtherIdentifyingInfo {

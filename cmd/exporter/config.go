@@ -74,11 +74,13 @@ func LoadConfig() config.Config {
 	a.Flag("scraper.datastore", "Enable datastore sensor").Default("True").BoolVar(&cfg.ScraperConfig.Datastore.Enabled)
 	a.Flag("scraper.datastore.max_age", "time in seconds datastores are cached").Default("2m").DurationVar(&cfg.ScraperConfig.Datastore.MaxAge)
 	a.Flag("scraper.datastore.refresh_interval", "interval datastores are refreshed").Default("55s").DurationVar(&cfg.ScraperConfig.Datastore.RefreshInterval)
+	a.Flag("scraper.datastore.filter", "Filters to reduce the number of datastores exported based on datastore name (regex)").Default("").StringsVar(&cfg.ScraperConfig.Datastore.Filters)
 
 	//scraper.host
 	a.Flag("scraper.host", "Enable host sensor").Default("True").BoolVar(&cfg.ScraperConfig.Host.Enabled)
 	a.Flag("scraper.host.max_age", "time in seconds hosts are cached").Default("1m").DurationVar(&cfg.ScraperConfig.Host.MaxAge)
 	a.Flag("scraper.host.refresh_interval", "interval hosts are refreshed").Default("25s").DurationVar(&cfg.ScraperConfig.Host.RefreshInterval)
+	a.Flag("scraper.host.filter", "Filters to reduce the number of hosts exported based on host name (regex)").Default("").StringsVar(&cfg.ScraperConfig.Host.Filters)
 
 	//scraper.host.perf
 	a.Flag("scraper.host.perf", "Enable host performance metrics").Default("True").BoolVar(&cfg.ScraperConfig.HostPerf.Enabled)
@@ -89,6 +91,16 @@ func LoadConfig() config.Config {
 	a.Flag("scraper.host.perf.default_metrics", "Collect default host perf metrics").Default("True").BoolVar(&cfg.ScraperConfig.HostPerf.DefaultMetrics)
 	a.Flag("scraper.host.perf.extra_metric", "Collect additional host perf metrics").StringsVar(&cfg.ScraperConfig.HostPerf.ExtraMetrics)
 	a.Flag("scraper.host.perf.filter", "Filters to modify/cleanup perf metrics and reduce the amount of metrics exported.").StringsVar(&cfg.ScraperConfig.HostPerf.Filters)
+
+	//scraper.datastore.perf
+	a.Flag("scraper.datastore.perf", "Enable datastore performance metrics").Default("True").BoolVar(&cfg.ScraperConfig.DatastorePerf.Enabled)
+	a.Flag("scraper.datastore.perf.max_age", "time in seconds performance metrics are cached").Default("20m").DurationVar(&cfg.ScraperConfig.DatastorePerf.MaxAge)
+	a.Flag("scraper.datastore.perf.refresh_interval", "perf metrics refresh interval").Default("60s").DurationVar(&cfg.ScraperConfig.DatastorePerf.RefreshInterval)
+	a.Flag("scraper.datastore.perf.max_sample_window", "max window metrics are collected").Default("10m").DurationVar(&cfg.ScraperConfig.DatastorePerf.MaxSampleWindow)
+	a.Flag("scraper.datastore.perf.sample_interval", "time between metrics").Default("300s").DurationVar(&cfg.ScraperConfig.DatastorePerf.SampleInterval)
+	a.Flag("scraper.datastore.perf.default_metrics", "Collect default datastore perf metrics").Default("True").BoolVar(&cfg.ScraperConfig.DatastorePerf.DefaultMetrics)
+	a.Flag("scraper.datastore.perf.extra_metric", "Collect additional datastore perf metrics").StringsVar(&cfg.ScraperConfig.DatastorePerf.ExtraMetrics)
+	a.Flag("scraper.datastore.perf.filter", "Filters to modify/cleanup perf metrics and reduce the amount of metrics exported.").StringsVar(&cfg.ScraperConfig.DatastorePerf.Filters)
 
 	//scraper.repool
 	a.Flag("scraper.repool", "Enable resource pool sensor").Default("True").BoolVar(&cfg.ScraperConfig.ResourcePool.Enabled)
@@ -113,6 +125,7 @@ func LoadConfig() config.Config {
 	a.Flag("collector.vm.legacy", "Collect legacy metrics. Should all be available via scraper.vm.perf").Default("false").BoolVar(&cfg.CollectorConfig.VMLegacyMetrics)
 	a.Flag("collector.vm.disk", "Collect extra vm disk metrics").Default("false").BoolVar(&cfg.CollectorConfig.VMAdvancedStorageMetrics)
 	a.Flag("collector.vm.network", "Collect extra vm network metrics").Default("false").BoolVar(&cfg.CollectorConfig.VMAdvancedNetworkMetrics)
+	a.Flag("scraper.vm.filter", "Filters to reduce the number of virtual machines exported based on vm name (regex)").Default("").StringsVar(&cfg.ScraperConfig.VirtualMachine.Filters)
 
 	// scraper.vm.perf
 	a.Flag("scraper.vm.perf", "Enable vm performance metrics").Default("False").BoolVar(&cfg.ScraperConfig.VirtualMachinePerf.Enabled)
